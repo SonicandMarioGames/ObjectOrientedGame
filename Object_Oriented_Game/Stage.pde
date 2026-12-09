@@ -12,7 +12,7 @@ class Stage {
   }
 
   void display () {
-    image(zone[level], pos.x, pos.y);
+    image(zone[level], pos.x, pos.y);  // draw level map at assigned coordinates
   }
 
   void update () {
@@ -26,14 +26,21 @@ class Stage {
         vel.x = 0;
         accel.x = 0;
       }
-      //if (accel.x > 0) {
-      //accel.x -= 0.05;
-      //}
+
       vel.add(accel);
       pos.sub(vel);
 
       if (pos.x < -4190) {
         pos.x = -4190;
+      }
+      if (vel.x == 0) {
+        if (pos.x <= -3950) {
+          victory = true;
+          sonic.blastOff = false;
+        } else {
+          failure = true;
+          sonic.blastOff = false;
+        }
       }
     }
   }
