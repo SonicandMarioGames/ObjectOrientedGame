@@ -10,7 +10,9 @@ class Sonic {
   boolean chargeCooldown = false;  // flag that stops the player from holding SPACE to charge the Spindash
   boolean blastOff = false;  // flag for when Sonic is moving
 
-  float maxSpeed = 50;  // speed limit for Spindash
+  float maxSpeed = 9.5;  // speed limit for Spindash
+
+  int chargeResist; // how long the Spindash speed holds its new value before decreasing
 
   Sonic (float x, float y) {
     // initalize PVectors
@@ -32,18 +34,37 @@ class Sonic {
     }
   }
 
+  void update () {
+    if (chargeResist > 0) {
+      chargeResist--;
+    }
+    if (spindash && chargeResist == 0) {
+      stage.accel.x -= 0.1;
+      if (stage.accel.x < 3) {
+        stage.accel.x = 3;
+      }
+    }
+  }
+
   void inputs () {
     if (control) {
       if (key == 'S' || key == 's' || keyCode == DOWN) {
         ducking = true;
+        if (ducking) {
+          stage.accel.x--;
+          if (stage.accel.x < 0) {
+            stage.accel.x = 0;
+          }
+        }
       }
       if (key == ' ') {
         if (ducking && !spindash) {
           spindash = true;
-          stage.accel.x = 5;
+          stage.accel.x = 3;
         } else if (spindash) {
           if (!chargeCooldown) {
-            stage.accel.x += 5;
+            stage.accel.x += 0.5;
+            chargeResist = 10;
             if (stage.accel.x > maxSpeed) {
               stage.accel.x = maxSpeed;
             }

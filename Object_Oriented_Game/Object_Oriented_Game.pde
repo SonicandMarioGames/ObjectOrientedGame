@@ -33,6 +33,7 @@ void setup () {
 void draw () {
   background(0);  // clear background each frame
   sonic.display();  // 
+  sonic.update();
   stage.display();
   stage.update();
 
