@@ -20,7 +20,7 @@ PImage[] spindashDust;
 
 // The level's PImage variable
 PImage[] zone;
-PImage flag;
+PImage[] flag;
 
 void setup () {
   size(400, 400);  // define dimensions (400x400 pixels)
@@ -37,10 +37,15 @@ void setup () {
 void draw () {
   background(0, 184, 255);  // clear background each frame
   drawFlags();  // draw starting and finishing flags
-  sonic.display();  // draw Sonic
+  if (!sonic.death) {
+    sonic.display();  // if not dead, draw Sonic behind the stage
+  }
   sonic.update();  // handles Sonic's external flags
   stage.display();  // draw level map
   stage.update();  // handles movement through level
+  if (sonic.death) {
+    sonic.display();  // if dead, draw Sonic infront of the stage
+  }
 
   println(stage.pos.x);
 }
@@ -55,8 +60,8 @@ void keyReleased () {
 
 void drawFlags () {
   if (level == 0) {
-    image(flag, stage.pos.x + 107, stage.pos.y - 110); // draw starting flag
-    image(flag, stage.pos.x + 4140, stage.pos.y - 110); // draw finishing flag
+    image(flag[0], stage.pos.x + 107, stage.pos.y - 110); // draw starting flag
+    image(flag[0], stage.pos.x + 4140, stage.pos.y - 110); // draw finishing flag
   }
 }
 
@@ -115,5 +120,7 @@ void loadSprites () {
   zone = new PImage[1];
   zone[0] = loadImage("map1.png");
 
-  flag = loadImage("flag.png");
+  flag = new PImage[2];
+  flag[0] = loadImage("flag_0.png");
+  flag[1] = loadImage("flag_1.png");
 }

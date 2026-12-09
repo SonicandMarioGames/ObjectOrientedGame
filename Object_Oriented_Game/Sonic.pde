@@ -12,6 +12,9 @@ class Sonic {
   boolean airborne = false;  // flag for when Sonic isn't grounded
   boolean jumping = false;  // flag for when Sonic has jumped
   boolean aboveGap = false;  // flag for being above a pit
+  boolean death = false;  // flag for dying sequence
+  boolean deathRise = false;  // flag for Sonic rising during death
+  boolean deathFall = false;  // flag for Sonic falling off the screen during death
 
   float minSpeed = 3;  // initial speed for Spindash
   float maxSpeed = 9.5;  // speed limit for Spindash
@@ -29,7 +32,12 @@ class Sonic {
   }
 
   void display () {
-    if (failure) {
+    if (deathFall) {
+      image(sonicDeath[1], pos.x, pos.y);
+    } else if (deathRise) {
+      image(sonicDeath[0], pos.x, pos.y);
+      println(death);
+    } else if (failure) {
       image(sonicIdle[2], pos.x, pos.y);
     } else if (victory) {
       image(sonicVictory[0], pos.x, pos.y);
@@ -58,10 +66,30 @@ class Sonic {
     if (victory) {
       control = false;  // if gameplay has been halted, remove control from Sonic
     }
+
+    if (stage.pos.x < -2350) {
+      if (pos.y > 227) {
+        stage.pos.x = -2350;  // prevent Sonic from clipping through the right wall of the gap
+      }
+    }
+
+    if (pos.y > height && !deathFall) {
+      control = false;
+      blastOff = false;
+      jumping = true;
+      death = true;  // if Sonic hits the bottom of the screen, trigger death sequence
+      deathRise = true;
+      failure = true;
+    }
+
+    // gravity
+    if (aboveGap || airborne) {
+      accel.y = 0.5;
+      vel.y += accel.y;
+      pos.y += vel.y;
+    }
     if (blastOff || victory || failure) {
       if (pos.y < 227 || jumping) {
-        vel.y += accel.y;  // if not grounded, start falling
-        pos.y += vel.y;
         airborne = true;  // set airborne to true
       } else if (!aboveGap) {
         pos.y = 227;  // snap to ground if y-position is lower than the ground
@@ -71,23 +99,23 @@ class Sonic {
         if (pos.y < maxJumpHeight) {
           jumping = false;  // if Sonic is going beyond his max jump height, bring him back down
           accel.y = 0.5;
+          if (death) {
+            deathRise = false;
+            deathFall = true;
+          }
         } else {
           vel.y = -8;  // otherwise, bring him up
           accel.y = 1;
         }
       }
-      if (pos.y >= 227 && !jumping) {
+      if (pos.y >= 227 && !jumping && !aboveGap) {
         vel.y = 0;  // if grounded, remove Y-speed
         accel.y = 0;
       }
       if (stage.pos.x < -1607 && stage.pos.x > -2355) {
         aboveGap = true;
-        println(aboveGap);
       } else {
         aboveGap = false;
-        if (pos.y < 227) {
-          airborne = false;
-        }
       }
     }
   }
