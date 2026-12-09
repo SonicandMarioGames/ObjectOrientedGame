@@ -1,13 +1,16 @@
 class Sonic {
-  PVector pos; // Sonic's X and Y positions
-  PVector vel; // Sonic's X and Y velocity
-  PVector accel; // Sonic's X and Y acceleration
 
-  boolean control = true; // flag that allows Sonic to be controlled
-  boolean ducking = false; // turns true when the player holds down
-  boolean spindash = false; // flag for when Sonic's spindashing
-  boolean chargeCooldown = false; // flag that stops the player from holding SPACE to charge the Spindash
-  boolean blastOff = false; // flag for when Sonic is moving
+  PVector pos;  // Sonic's X and Y positions
+  PVector vel;  // Sonic's X and Y velocity
+  PVector accel;  // Sonic's X and Y acceleration
+
+  boolean control = true;  // flag that allows Sonic to be controlled
+  boolean ducking = false;  // turns true when the player holds down
+  boolean spindash = false;  // flag for when Sonic's spindashing
+  boolean chargeCooldown = false;  // flag that stops the player from holding SPACE to charge the Spindash
+  boolean blastOff = false;  // flag for when Sonic is moving
+
+  float maxSpeed = 50;  // speed limit for Spindash
 
   Sonic (float x, float y) {
     // initalize PVectors
@@ -17,14 +20,16 @@ class Sonic {
   }
 
   void display () {
-    if (!ducking) {
-      fill(255);
+    if (blastOff) {
+      image(sonicSpin[0], pos.x, pos.y + 10);
+    } else if (!ducking) {
+      image(sonicIdle[0], pos.x, pos.y);
     } else if (spindash) {
-      fill(0, 255, 0);
+      image(sonicSpindash[0], pos.x, pos.y);
+      image(spindashDust[0], pos.x - 2, pos.y + 12);
     } else {
-      fill(255, 0, 0);
+      image(sonicDuck[1], pos.x, pos.y);
     }
-    rect(pos.x, pos.y, 32, 32);
   }
 
   void inputs () {
@@ -35,10 +40,13 @@ class Sonic {
       if (key == ' ') {
         if (ducking && !spindash) {
           spindash = true;
-          accel.x = 5;
+          stage.accel.x = 5;
         } else if (spindash) {
           if (!chargeCooldown) {
-            accel.x += 5;
+            stage.accel.x += 5;
+            if (stage.accel.x > maxSpeed) {
+              stage.accel.x = maxSpeed;
+            }
             chargeCooldown = true;
           }
         }
