@@ -1,10 +1,9 @@
 // Assignment
 
-Sonic sonic; // declare Sonic's class
+Sonic sonic;  // declare Sonic's class
+Stage stage;  // declare stage's class
 
-int level; // current stage ID
-
-float levelX; // X-position of stage
+int level;  // current stage ID
 
 // Sonic's PImage variables
 PImage[] sonicIdle;
@@ -20,22 +19,24 @@ PImage[] spindashDust;
 PImage[] zone;
 
 void setup () {
-  size(400, 400); // define dimensions (400x400 pixels)
-  noStroke(); // disable lines on shapes
-  noSmooth(); // ensure any pixel art has no seams
+  size(400, 400);  // define dimensions (400x400 pixels)
+  noStroke();  // disable lines on shapes
+  noSmooth();  // ensure any pixel art has no seams
 
-  loadSprites(); // loads images from data folder to the PImage variables
+  loadSprites();  // loads images from data folder to the PImage variables
 
   // loading objects from classes
-  sonic = new Sonic(width/2 - 40, 288);  // constructing Sonic
+  sonic = new Sonic(0, 227);  // constructing Sonic
+  stage = new Stage(0, 327);
 }
 
 void draw () {
-  background(0); // clear background each frame
-  sonic.display();
-  image(zone[level], levelX, 327);
+  background(0);  // clear background each frame
+  sonic.display();  // 
+  stage.display();
+  stage.update();
 
-  println(sonic.accel.x);
+  println(stage.accel.x);
 }
 
 void keyPressed () {
@@ -46,7 +47,8 @@ void keyReleased () {
   sonic.inputsReleased();
 }
 
-void loadSprites () { // loads images from data folder to the PImage variables
+// loads images from data folder to the PImage variables
+void loadSprites () {
   sonicIdle = new PImage[4];
   sonicIdle[0] = loadImage("sonic_idle_0.png");
   sonicIdle[1] = loadImage("sonic_idle_1.png");
