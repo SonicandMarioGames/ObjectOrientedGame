@@ -20,6 +20,10 @@ class Sonic {
   float maxSpeed = 9.5;  // speed limit for Spindash
   float chargeSpeed = 0.5;  // amount to increment the Spindash speed by with each SPACE press
   float maxJumpHeight = 150;  // highest Y-position Sonic can reach while jumping
+  float collX;
+  float collY;
+  float collXEnd;
+  float collYEnd;
 
   int chargeResist; // how long the Spindash speed holds its new value before decreasing
   int spindashBuffer = 10;  // frames of buffer before the Spindash speed starts decreasing
@@ -54,6 +58,12 @@ class Sonic {
   }
 
   void update () {
+    // hitbox
+    collX = pos.x + 40;
+    collY = pos.y + 38;
+    collXEnd = pos.x + 97;
+    collYEnd = pos.y + 97;
+
     if (chargeResist > 0) {
       chargeResist--;  // if charge resistance goes above zero, bring it back down
     }
@@ -67,19 +77,14 @@ class Sonic {
       control = false;  // if gameplay has been halted, remove control from Sonic
     }
 
-    if (stage.pos.x < -2350) {
+    if (stage.pos.x < -2350 && !death) {
       if (pos.y > 227) {
         stage.pos.x = -2350;  // prevent Sonic from clipping through the right wall of the gap
       }
     }
 
     if (pos.y > height && !deathFall) {
-      control = false;
-      blastOff = false;
-      jumping = true;
-      death = true;  // if Sonic hits the bottom of the screen, trigger death sequence
-      deathRise = true;
-      failure = true;
+      death();
     }
 
     // gravity
@@ -92,8 +97,10 @@ class Sonic {
       if (pos.y < 227 || jumping) {
         airborne = true;  // set airborne to true
       } else if (!aboveGap) {
-        pos.y = 227;  // snap to ground if y-position is lower than the ground
-        airborne = false;  // set airborne to false
+        if (!death) {
+          pos.y = 227;  // snap to ground if y-position is lower than the ground
+          airborne = false;  // set airborne to false
+        }
       }
       if (jumping) {
         if (pos.y < maxJumpHeight) {
@@ -109,8 +116,10 @@ class Sonic {
         }
       }
       if (pos.y >= 227 && !jumping && !aboveGap) {
-        vel.y = 0;  // if grounded, remove Y-speed
-        accel.y = 0;
+        if (!death) {
+          vel.y = 0;  // if grounded, remove Y-speed
+          accel.y = 0;
+        }
       }
       if (stage.pos.x < -1607 && stage.pos.x > -2355) {
         aboveGap = true;
@@ -118,6 +127,15 @@ class Sonic {
         aboveGap = false;
       }
     }
+  }
+
+  void death () {
+    control = false;
+    blastOff = false;
+    jumping = true;
+    death = true;  // if Sonic hits the bottom of the screen, trigger death sequence
+    deathRise = true;
+    failure = true;
   }
 
   void inputs () {

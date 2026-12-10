@@ -2,6 +2,7 @@
 
 Sonic sonic;  // declare Sonic's class
 Stage stage;  // declare stage's class
+Hazard[] hazardObj;  // declare array for hazard class
 
 int level;  // current stage ID
 
@@ -21,6 +22,7 @@ PImage[] spindashDust;
 // The level's PImage variable
 PImage[] zone;
 PImage[] flag;
+PImage[] hazard;
 
 void setup () {
   size(400, 400);  // define dimensions (400x400 pixels)
@@ -31,7 +33,10 @@ void setup () {
 
   // loading objects from classes
   sonic = new Sonic(0, 227);  // constructing Sonic
-  stage = new Stage(0, 327);
+  stage = new Stage(0, 327);  // constructing stage
+  hazardObj = new Hazard[3];  // constructing hazards
+  hazardObj[0] = new Hazard(1004, 271, 0);
+  hazardObj[1] = new Hazard(2736, 271, 1);
 }
 
 void draw () {
@@ -41,6 +46,10 @@ void draw () {
     sonic.display();  // if not dead, draw Sonic behind the stage
   }
   sonic.update();  // handles Sonic's external flags
+  hazardObj[0].display();
+  hazardObj[0].collision();
+  hazardObj[1].display();
+  hazardObj[1].collision();
   stage.display();  // draw level map
   stage.update();  // handles movement through level
   if (sonic.death) {
@@ -123,4 +132,8 @@ void loadSprites () {
   flag = new PImage[2];
   flag[0] = loadImage("flag_0.png");
   flag[1] = loadImage("flag_1.png");
+
+  hazard = new PImage[2];
+  hazard[0] = loadImage("rock.png");
+  hazard[1] = loadImage("spikes.png");
 }
