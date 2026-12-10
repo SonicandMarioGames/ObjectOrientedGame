@@ -5,7 +5,9 @@ Stage stage;  // declare stage's class
 Hazard[] hazardObj;  // declare array for hazard class
 
 int level;  // current stage ID
+int textFlashTimer;
 
+boolean title = true;
 boolean victory = false;
 boolean failure = false;
 
@@ -24,6 +26,8 @@ PImage[] zone;
 PImage[] flag;
 PImage[] hazard;
 
+PImage[] text;
+
 void setup () {
   size(400, 400);  // define dimensions (400x400 pixels)
   noStroke();  // disable lines on shapes
@@ -36,7 +40,7 @@ void setup () {
   stage = new Stage(0, 327);  // constructing stage
   hazardObj = new Hazard[3];  // constructing hazards
   hazardObj[0] = new Hazard(1004, 271, 0);
-  hazardObj[1] = new Hazard(2736, 271, 1);
+  hazardObj[1] = new Hazard(2666, 271, 1);
 }
 
 void draw () {
@@ -55,12 +59,17 @@ void draw () {
   if (sonic.death) {
     sonic.display();  // if dead, draw Sonic infront of the stage
   }
+  drawText();
 
   println(stage.pos.x);
 }
 
 void keyPressed () {
   sonic.inputs();
+  if (title) {
+    title = false;
+    sonic.control = true;
+  }
 }
 
 void keyReleased () {
@@ -71,6 +80,59 @@ void drawFlags () {
   if (level == 0) {
     image(flag[0], stage.pos.x + 107, stage.pos.y - 110); // draw starting flag
     image(flag[0], stage.pos.x + 4140, stage.pos.y - 110); // draw finishing flag
+  }
+}
+
+void drawText () {
+  if (textFlashTimer <= 30) {
+    textFlashTimer++;
+    if (textFlashTimer > 30) {
+      textFlashTimer = 0;
+    }
+  }
+  if (title) {
+    if (textFlashTimer >= 15) {
+      imageMode(CENTER);
+      image(text[0], width/2, 100);  // "START"
+      imageMode(CORNER);
+    }
+  }
+  if (failure) {
+    if (sonic.death) {
+      if (textFlashTimer >= 10) {
+        imageMode(CENTER);
+        image(text[1], width/2, height/2);  // "GAME OVER"
+        imageMode(CORNER);
+      }
+    } else {
+      if (textFlashTimer >= 10) {
+        imageMode(CENTER);
+        image(text[2], width/2, height/2);  // "TOO SLOW!!"
+        imageMode(CORNER);
+      }
+    }
+  }
+  if (sonic.spindash) {
+    if (stage.accel.x == sonic.maxSpeed) {
+      if (textFlashTimer >= 10) {
+        imageMode(CENTER);
+        image(text[4], width/2, height/2);  // "READY"
+        imageMode(CORNER);
+      }
+    } else {
+      if (textFlashTimer >= 10) {
+        imageMode(CENTER);
+        image(text[3], width/2, height/2);  // "REV IT UP!!"
+        imageMode(CORNER);
+      }
+    }
+  }
+  if (victory) {
+    if (textFlashTimer >= 10) {
+      imageMode(CENTER);
+      image(text[5], width/2, height/2);  // "TOO COOL!!"
+      imageMode(CORNER);
+    }
   }
 }
 
@@ -136,4 +198,12 @@ void loadSprites () {
   hazard = new PImage[2];
   hazard[0] = loadImage("rock.png");
   hazard[1] = loadImage("spikes.png");
+
+  text = new PImage[6];
+  text[0] = loadImage("start.png");
+  text[1] = loadImage("game_over.png");
+  text[2] = loadImage("too_slow.png");
+  text[3] = loadImage("rev_it_up.png");
+  text[4] = loadImage("ready.png");
+  text[5] = loadImage("too_cool.png");
 }

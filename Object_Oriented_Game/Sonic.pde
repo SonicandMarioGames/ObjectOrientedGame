@@ -58,6 +58,9 @@ class Sonic {
   }
 
   void update () {
+    if (title) {
+      control = false;
+    }
     // hitbox
     collX = pos.x + 40;
     collY = pos.y + 38;
@@ -159,7 +162,9 @@ class Sonic {
         }
       } else if (blastOff) {
         if (!airborne) {
-          jumping = true;  // allow Sonic to jump
+          if (!aboveGap) {
+            jumping = true;  // allow Sonic to jump
+          }
         }
       }
     }
