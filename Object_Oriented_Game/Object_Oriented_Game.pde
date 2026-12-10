@@ -23,6 +23,7 @@ PImage[] spindashDust;
 
 // The level's PImage variable
 PImage[] zone;
+PImage[] bg;
 PImage[] flag;
 PImage[] hazard;
 
@@ -44,11 +45,13 @@ void setup () {
 }
 
 void draw () {
-  background(0, 184, 255);  // clear background each frame
+  background(0, 147, 222);  // clear background each frame
+  image(bg[0], stage.pos.x, stage.pos.y - 350);  // draw level background
   drawFlags();  // draw starting and finishing flags
   if (!sonic.death) {
-    sonic.display();  // if not dead, draw Sonic behind the stage
+    sonic.animate();  // if not dead, draw Sonic behind the stage
   }
+  sonic.display();  // handles Sonic's animations
   sonic.update();  // handles Sonic's external flags
   hazardObj[0].display();
   hazardObj[0].collision();
@@ -57,7 +60,7 @@ void draw () {
   stage.display();  // draw level map
   stage.update();  // handles movement through level
   if (sonic.death) {
-    sonic.display();  // if dead, draw Sonic infront of the stage
+    sonic.animate();  // if dead, draw Sonic infront of the stage
   }
   drawText();  // handles all the flashing text
 
@@ -155,6 +158,7 @@ void resetGame () {
   sonic.vel.y = 0;
   sonic.accel.x = 0;
   sonic.accel.y = 0;
+  sonic.sonicAnimTimer = 0;
 
   sonic.control = true;
   sonic.airborne = false;
@@ -219,6 +223,9 @@ void loadSprites () {
 
   zone = new PImage[1];
   zone[0] = loadImage("map1.png");
+
+  bg = new PImage[1];
+  bg[0] = loadImage("bg1.png");
 
   flag = new PImage[2];
   flag[0] = loadImage("flag_0.png");

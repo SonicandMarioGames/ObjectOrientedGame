@@ -27,6 +27,9 @@ class Sonic {
 
   int chargeResist; // how long the Spindash speed holds its new value before decreasing
   int spindashBuffer = 10;  // frames of buffer before the Spindash speed starts decreasing
+  int sonicAnim;  // Sonic's current animation ID
+  int sonicAnimTimer;  // timer for Sonic's animations
+  int dustAnimTimer;  // timer for dust animation while Spindashing
 
   Sonic (float x, float y) {
     // initalize PVectors
@@ -37,30 +40,155 @@ class Sonic {
 
   void display () {
     if (pos.y > 230 && !death) {
-      image(sonicFall[0], pos.x, pos.y);
+      sonicAnim = 4;
     } else if (deathFall) {
-      image(sonicDeath[1], pos.x, pos.y);
+      sonicAnim = 6;
     } else if (deathRise) {
-      image(sonicDeath[0], pos.x, pos.y);
-      println(death);
+      sonicAnim = 6;
     } else if (failure) {
-      image(sonicIdle[2], pos.x, pos.y);
+      if (!airborne) {
+        sonicAnim = 0;
+      }
     } else if (victory) {
-      image(sonicVictory[0], pos.x, pos.y);
+      if (!airborne) {
+        sonicAnim = 5;
+      }
     } else if (blastOff) {
-      image(sonicSpin[0], pos.x, pos.y + 10);
+      sonicAnim = 3;
     } else if (!ducking) {
-      image(sonicIdle[0], pos.x, pos.y);
+      sonicAnim = 0;
     } else if (spindash) {
-      image(sonicSpindash[0], pos.x, pos.y);
-      image(spindashDust[0], pos.x - 2, pos.y + 12);
+      sonicAnim = 2;
     } else {
+      sonicAnim = 1;
+    }
+  }
+
+  void animate () {
+    sonicAnimTimer++;  // increment animation timer
+    // idle
+    if (sonicAnim == 0) {
+      if (!failure) {
+        if (sonicAnimTimer >= 350) {
+          sonicAnimTimer = 290;
+        }
+        if (sonicAnimTimer < 200) {
+          image(sonicIdle[0], pos.x, pos.y);
+        } else if (sonicAnimTimer < 230) {
+          image(sonicIdle[2], pos.x, pos.y);
+        } else if (sonicAnimTimer < 290) {
+          image(sonicIdle[1], pos.x, pos.y);
+        } else if (sonicAnimTimer < 320) {
+          image(sonicIdle[2], pos.x, pos.y);
+        } else if (sonicAnimTimer < 350) {
+          image(sonicIdle[3], pos.x, pos.y);
+        }
+      } else {
+        if (sonicAnimTimer >= 50) {
+          sonicAnimTimer = 0;
+        }
+        if (sonicAnimTimer < 30) {
+          image(sonicIdle[2], pos.x, pos.y);
+        } else if (sonicAnimTimer < 50) {
+          image(sonicIdle[3], pos.x, pos.y);
+        }
+      }
+    }
+    if (sonicAnim == 1) {
       image(sonicDuck[1], pos.x, pos.y);
+    }
+    if (sonicAnim == 2) {
+      dustAnimTimer++;
+      if (sonicAnimTimer >= 20) {
+        sonicAnimTimer = 0;
+      }
+      if (dustAnimTimer >= 14) {
+        dustAnimTimer = 0;
+      }
+      if (sonicAnimTimer < 2) {
+        image(sonicSpindash[0], pos.x, pos.y);
+      } else if (sonicAnimTimer < 4) {
+        image(sonicSpindash[1], pos.x, pos.y);
+      } else if (sonicAnimTimer < 6) {
+        image(sonicSpindash[2], pos.x, pos.y);
+      } else if (sonicAnimTimer < 8) {
+        image(sonicSpindash[3], pos.x, pos.y);
+      } else if (sonicAnimTimer < 10) {
+        image(sonicSpindash[4], pos.x, pos.y);
+      } else if (sonicAnimTimer < 12) {
+        image(sonicSpindash[5], pos.x, pos.y);
+      } else if (sonicAnimTimer < 14) {
+        image(sonicSpindash[6], pos.x, pos.y);
+      } else if (sonicAnimTimer < 16) {
+        image(sonicSpindash[7], pos.x, pos.y);
+      } else if (sonicAnimTimer < 18) {
+        image(sonicSpindash[8], pos.x, pos.y);
+      } else if (sonicAnimTimer < 20) {
+        image(sonicSpindash[9], pos.x, pos.y);
+      }
+      if (dustAnimTimer < 2) {
+        image(spindashDust[0], pos.x - 2, pos.y + 12);
+      } else if (dustAnimTimer < 4) {
+        image(spindashDust[1], pos.x - 2, pos.y + 12);
+      } else if (dustAnimTimer < 6) {
+        image(spindashDust[2], pos.x - 2, pos.y + 12);
+      } else if (dustAnimTimer < 8) {
+        image(spindashDust[3], pos.x - 2, pos.y + 12);
+      } else if (dustAnimTimer < 10) {
+        image(spindashDust[4], pos.x - 2, pos.y + 12);
+      } else if (dustAnimTimer < 12) {
+        image(spindashDust[5], pos.x - 2, pos.y + 12);
+      } else if (dustAnimTimer < 14) {
+        image(spindashDust[6], pos.x - 2, pos.y + 12);
+      }
+    }
+    if (sonicAnim == 3) {
+      if (sonicAnimTimer >= 10) {
+        sonicAnimTimer = 0;
+      }
+      if (sonicAnimTimer < 2) {
+        image(sonicSpin[0], pos.x, pos.y + 10);
+      } else if (sonicAnimTimer < 4) {
+        image(sonicSpin[1], pos.x, pos.y + 10);
+      } else if (sonicAnimTimer < 6) {
+        image(sonicSpin[2], pos.x, pos.y + 10);
+      } else if (sonicAnimTimer < 8) {
+        image(sonicSpin[3], pos.x, pos.y + 10);
+      } else if (sonicAnimTimer < 10) {
+        image(sonicSpin[4], pos.x, pos.y + 10);
+      }
+    }
+    if (sonicAnim == 4) {
+      if (sonicAnimTimer >= 30) {
+        sonicAnimTimer = 0;
+      }
+      if (sonicAnimTimer < 15) {
+        image(sonicFall[0], pos.x, pos.y + 10);
+      } else if (sonicAnimTimer < 30) {
+        image(sonicFall[1], pos.x, pos.y + 10);
+      }
+    }
+    if (sonicAnim == 5) {
+      if (sonicAnimTimer >= 30) {
+        sonicAnimTimer = 0;
+      }
+      if (sonicAnimTimer < 15) {
+        image(sonicVictory[0], pos.x, pos.y);
+      } else if (sonicAnimTimer < 30) {
+        image(sonicVictory[1], pos.x, pos.y);
+      }
+    }
+    if (sonicAnim == 6) {
+      if (deathRise) {
+        image(sonicDeath[0], pos.x, pos.y);
+      } else if (deathFall) {
+        image(sonicDeath[1], pos.x, pos.y);
+      }
     }
   }
 
   void update () {
-    if (title) {
+    if (title || failure || victory) {
       control = false;
     }
     // hitbox
@@ -151,6 +279,7 @@ class Sonic {
     }
     if (key == ' ') {
       if (ducking && !spindash) {
+        sonicAnimTimer = 0;
         spindash = true;  // start Spindash if SPACE is pressed while holding DOWN
         stage.accel.x = minSpeed;  // set stage acceleration to the initial Spindash speed
       } else if (spindash) {
@@ -175,6 +304,7 @@ class Sonic {
   void inputsReleased () {
     if (control) {
       if (key == 'S' || key == 's' || keyCode == DOWN) {
+        sonicAnimTimer = 0;
         ducking = false;  // stop ducking when letting go of DOWN
         if (spindash) {
           spindash = false;  // turn off Spindash flag
