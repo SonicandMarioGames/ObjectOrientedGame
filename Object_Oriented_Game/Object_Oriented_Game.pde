@@ -5,7 +5,7 @@ Stage stage;  // declare stage's class
 Hazard[] hazardObj;  // declare array for hazard class
 
 int level;  // current stage ID
-int textFlashTimer;
+int textFlashTimer;  // timer for flashing text
 
 boolean title = true;
 boolean victory = false;
@@ -59,16 +59,21 @@ void draw () {
   if (sonic.death) {
     sonic.display();  // if dead, draw Sonic infront of the stage
   }
-  drawText();
+  drawText();  // handles all the flashing text
 
   println(stage.pos.x);
 }
 
 void keyPressed () {
   sonic.inputs();
-  if (title) {
-    title = false;
-    sonic.control = true;
+  if (keyCode == ENTER) {
+    if (title) {
+      title = false;  // if ENTER is pressed on the title screen, start the game
+      sonic.control = true;  // give control to the player
+    }
+    if (victory || failure) {
+      resetGame();  // if ENTER is pressed on any of the result screens, reset the game
+    }
   }
 }
 
@@ -85,9 +90,9 @@ void drawFlags () {
 
 void drawText () {
   if (textFlashTimer <= 30) {
-    textFlashTimer++;
+    textFlashTimer++;  // increment timer for flashing text
     if (textFlashTimer > 30) {
-      textFlashTimer = 0;
+      textFlashTimer = 0;  // reset to 0 after 30 frames
     }
   }
   if (title) {
@@ -134,6 +139,30 @@ void drawText () {
       imageMode(CORNER);
     }
   }
+}
+
+void resetGame () {
+  failure = false;
+  victory = false;
+
+  stage.pos.x = 0;
+  stage.vel.x = 0;
+  stage.accel.x = 0;
+
+  sonic.pos.x = 0;
+  sonic.pos.y = 227;
+  sonic.vel.x = 0;
+  sonic.vel.y = 0;
+  sonic.accel.x = 0;
+  sonic.accel.y = 0;
+
+  sonic.control = true;
+  sonic.airborne = false;
+  sonic.jumping = false;
+  sonic.aboveGap = false;
+  sonic.death = false;
+  sonic.deathRise = false;
+  sonic.deathFall = false;
 }
 
 // loads images from data folder to the PImage variables

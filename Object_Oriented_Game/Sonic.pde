@@ -36,7 +36,9 @@ class Sonic {
   }
 
   void display () {
-    if (deathFall) {
+    if (pos.y > 230 && !death) {
+      image(sonicFall[0], pos.x, pos.y);
+    } else if (deathFall) {
       image(sonicDeath[1], pos.x, pos.y);
     } else if (deathRise) {
       image(sonicDeath[0], pos.x, pos.y);
